@@ -195,7 +195,7 @@ CREATE TABLE `jieqi_system_users` (
   `uid` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `uname` varchar(30) NOT NULL DEFAULT '',
   `name` varchar(60) NOT NULL DEFAULT '',
-  `pass` varchar(32) NOT NULL DEFAULT '',
+  `pass` varchar(255) NOT NULL DEFAULT '',
   `salt` varchar(32) NOT NULL DEFAULT '',
   `groupid` tinyint(3) NOT NULL DEFAULT '0',
   `regdate` int(10) unsigned NOT NULL DEFAULT '0',
