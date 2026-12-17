@@ -1,0 +1,11 @@
+<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#115e59"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#bg)"/>
+  <rect x="9" y="9" width="46" height="46" rx="10" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+  <text x="32" y="43" fill="#fde68a" font-size="30" font-family="serif, 'PingFang SC', 'Microsoft YaHei'" font-weight="bold" text-anchor="middle">書</text>
+</svg>

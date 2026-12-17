@@ -1,0 +1,67 @@
+</div>
+<footer class="ft">
+    <div class="wrap">
+        <p class="ft-disclaimer">{$disclaimerText}</p>
+        <p class="ft-copy">
+            Copyright &copy; {$curYear} {$siteName} All Rights Reserved. &nbsp;|&nbsp; <a href="/sitemap.xml" target="_blank" style="white-space:nowrap;" style="white-space:nowrap;" style="white-space:nowrap;">网站地图</a>
+        </p>
+    </div>
+<div id="pwa-tip" class="m-only" style="text-align:center;font-size:12px;color:#94a3b8;margin-top:6px;">💡 点击浏览器菜单「添加到主屏幕」，即可像 App 一样全屏追书</div>
+</footer>
+{! $tongjiCode}
+<script id="no-cover-svg">
+const defCover = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://w3.org" width="150" height="200" viewBox="0 0 150 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#009688"/><stop offset="100%" stop-color="#00695c"/></linearGradient></defs><rect width="150" height="200" fill="url(#g)"/><rect x="10" y="10" width="130" height="180" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/><text x="75" y="92" fill="#fff" font-size="16" font-family="sans-serif" font-weight="bold" text-anchor="middle">書社文學</text><text x="75" y="118" fill="rgba(255,255,255,0.8)" font-size="12" font-family="sans-serif" text-anchor="middle">精选典藏</text></svg>');
+document.addEventListener("error", e => {
+    if (e.target && e.target.tagName === "IMG" && !e.target.dataset.fixed) {
+        e.target.dataset.fixed = "1";
+        e.target.src = defCover;
+    }
+}, true);
+</script>
+{if (SITE_CFG['ad_on'] ?? '1')==='1' && !empty(SITE_CFG['ad_m_float'])}<div class="m-only" style="position:fixed;bottom:0;left:0;right:0;z-index:999;text-align:center;background:rgba(255,255,255,.95);box-shadow:0 -2px 8px rgba(0,0,0,.08);">{SITE_CFG['ad_m_float']}</div>{/if}
+<span class="orig-backtop"><div id="back-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display:none;position:fixed;right:12px;bottom:68px;z-index:998;width:38px;height:38px;line-height:38px;text-align:center;background:rgba(0,150,136,0.88);color:#fff;border-radius:50%;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.18);">↑</div></span>
+<script>window.addEventListener("scroll",function(){var b=document.getElementById("back-top-btn");if(b)b.style.display=window.scrollY>240?"block":"none";});</script>
+<script>
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(function(){});
+}
+var deferredPrompt;
+window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var tip = document.getElementById("pwa-tip");
+    if (tip) tip.innerHTML = "<a href=\"javascript:;\" onclick=\"installPwaApp()\" style=\"color:#009688;font-weight:600;\">📲 点击这里，一键将本站安装到手机桌面</a>";
+});
+function installPwaApp() {
+    if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+}
+</script>
+<div class="rd-float-nav" id="rd-float-wrap" style="top:auto;bottom:70px;right:14px;"><button type="button" id="rd-smart-btn" style="width:36px;height:36px;font-size:16px;opacity:.88;">↓</button></div>
+<script>
+(function(){
+    var b = document.getElementById("rd-smart-btn");
+    if (!b) return;
+    function cleanOld(){
+        document.querySelectorAll("a,div,button,span").forEach(function(el){
+            if(el.id!=="rd-float-wrap" && el.id!=="rd-smart-btn" && !el.closest("#rd-float-wrap")){
+                var st=getComputedStyle(el);
+                if(st.position==="fixed" && parseInt(st.right)<55 && parseInt(st.bottom)<150 && el.offsetWidth>15 && el.offsetWidth<70){ el.remove(); }
+            }
+        });
+    }
+    function upd(){
+        cleanOld();
+        var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var isDownHalf = (window.scrollY / maxScroll) > 0.45;
+        b.textContent = isDownHalf ? "↑" : "↓";
+        b.dataset.dir = isDownHalf ? "up" : "down";
+    }
+    window.addEventListener("scroll", upd, {passive:true});
+    upd();
+    b.onclick = function(){
+        window.scrollTo({top: b.dataset.dir === "up" ? 0 : document.documentElement.scrollHeight, behavior: "smooth"});
+    };
+})();
+</script>
+</body>
+</html>

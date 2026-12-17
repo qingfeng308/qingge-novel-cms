@@ -1,0 +1,1 @@
+<?php // shipsay compat

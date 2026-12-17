@@ -1,0 +1,21 @@
+{include file="header.html"}
+<div class="box" style="width:100%;">
+    <div class="box-hd"><span>📕 全本完结小说列表（共 {$total} 本）</span><span style="font-size:12px;color:#999;font-weight:normal;">第 {$curPage}/{$totalPages} 页</span></div>
+    <ul class="list">
+        {foreach $books as $b}
+        <li>
+            <a class="bname" href="{build_book_url($b['articleid'])}"><span class="tag">[{$b['sortname']}]</span>{$b['articlename']}</a>
+            <a class="chap" href="{build_read_url($b['articleid'], $b['lastchapterid'])}">{$b['lastchapter']}</a>
+            <span class="author-col">{$b['author']}</span><span class="time-col">{$b['updatetime']}</span>
+        </li>
+        {/foreach}
+    </ul>
+    {if $totalPages > 1}
+    <div class="chap-pager">
+        <a class="pg-btn {if $curPage <= 1}dis{/if}" href="{$prevUrl}">← 上一页</a>
+        <select class="pg-sel" onchange="location.href=this.value">{foreach $pageOptions as $o}<option value="{$o['url']}" {if !empty($o['sel'])}selected{/if}>{$o['label']}</option>{/foreach}</select>
+        <a class="pg-btn {if $curPage >= $totalPages}dis{/if}" href="{$nextUrl}">下一页 →</a>
+    </div>
+    {/if}
+</div>
+{include file="footer.html"}

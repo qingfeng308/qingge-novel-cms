@@ -1,0 +1,682 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f5f7; color: #333; font-size: 14px; line-height: 1.5; }
+a { text-decoration: none; color: inherit; transition: color .2s; }
+a:hover { color: #009688; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 12px; }
+
+.hd { background: #009688; color: #fff; padding: 12px 0; }
+.hd .wrap { display: flex; justify-content: space-between; align-items: center; }
+.hd h1 { font-size: 20px; }
+.hd h1 a:hover { color: #fff; }
+.hd-links a { color: #fff; margin-left: 12px; font-size: 13px; background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 4px; }
+
+.nav { background: #fff; border-bottom: 1px solid #e8e8e8; margin-bottom: 12px; }
+.nav .wrap { display: flex; overflow-x: auto; gap: 4px; }
+.nav a { padding: 11px 14px; white-space: nowrap; color: #555; font-size: 15px; border-bottom: 2px solid transparent; }
+.nav a.active, .nav a:hover { color: #009688; font-weight: 700; border-bottom-color: #009688; }
+
+.search-box { background: #fff; padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; display: flex; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.search-box input { flex: 1; height: 36px; border: 1px solid #dcdfe6; border-radius: 4px; padding: 0 12px; }
+.search-box button { height: 36px; padding: 0 20px; background: #009688; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+
+.box { background: #fff; border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.box-hd { font-size: 16px; font-weight: 700; border-left: 4px solid #009688; padding-left: 10px; margin-bottom: 14px; }
+
+/* 经典横向图文推荐卡片（左封面 + 右书名/简介/作者） */
+.rec-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.rec-item { display: flex; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed #eee; }
+.rec-item:last-child { border-bottom: none; padding-bottom: 0; }
+.rec-item img { width: 86px; height: 114px; object-fit: cover; border-radius: 4px; flex-shrink: 0; background: #eee; border: 1px solid #f0f0f0; }
+.rec-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.rec-title { font-size: 15px; font-weight: 700; color: #222; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-intro { font-size: 12px; color: #666; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 4px 0; }
+.rec-meta { font-size: 12px; color: #888; display: flex; justify-content: space-between; align-items: center; }
+
+.list li { list-style: none; padding: 9px 0; border-bottom: 1px solid #f2f2f2; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.list li:last-child { border-bottom: none; }
+.tag { color: #009688; font-size: 12px; margin-right: 6px; font-weight: 600; }
+.bname { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chap { color: #777; font-size: 13px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0; }
+.author-col { display: none; color: #999; font-size: 13px; width: 110px; text-align: right; flex-shrink: 0; }
+.ft { text-align: center; padding: 20px 12px; color: #999; font-size: 12px; border-top: 1px solid #eaeaea; margin-top: 10px; }
+
+/* PC 宽屏（>= 860px）：左侧 2行×3列图文卡片 + 右侧人气小说榜并列 */
+@media (min-width: 860px) {
+    .pc-row { display: grid; grid-template-columns: 2.3fr 1fr; gap: 16px; align-items: stretch; }
+    .rec-grid { grid-template-columns: repeat(3, 1fr); gap: 16px 14px; }
+    .rec-item { border-bottom: none; padding-bottom: 0; }
+    .pc-row .list li { padding: 7px 0; }
+    .author-col { display: inline-block; }
+}
+
+/* 精确对齐：PC端左侧2排图文封面(98x132)与右侧10条人气榜高度完全齐平 */
+@media (min-width: 860px) {
+    .pc-row { align-items: stretch; }
+    .pc-row .rec-grid { gap: 18px 14px; }
+    .pc-row .rec-item img { width: 98px; height: 132px; }
+    .pc-row .rec-intro { -webkit-line-clamp: 3; line-height: 1.48; margin: 3px 0; }
+    .pc-row .list li { padding: 6.5px 0; line-height: 1.45; }
+}
+
+/* 放大电脑端封面尺寸（115x154 大封面 + 4行简介），并通过弹性均分与右侧10条人气榜精确齐平 */
+@media (min-width: 860px) {
+    .pc-row { align-items: stretch; }
+    .pc-row .box { display: flex; flex-direction: column; }
+    .pc-row .rec-grid { flex: 1; gap: 20px 16px; align-content: space-between; }
+    .pc-row .rec-item img { width: 115px; height: 154px; }
+    .pc-row .rec-intro { -webkit-line-clamp: 4; line-height: 1.52; margin: 4px 0; }
+    .pc-row .list { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .pc-row .list li { padding: 8px 0; }
+}
+
+/* 最近更新时间列样式 */
+.time-col { color: #999; font-size: 12px; width: 78px; text-align: right; flex-shrink: 0; }
+@media (max-width: 767px) {
+    .chap { max-width: 34%; }
+    .time-col { width: 68px; font-size: 11px; }
+}
+
+/* 最近更新列表：严格列宽左对齐（书名 / 最新章节 / 作者 / 更新时间笔直成列） */
+.list li .bname { flex: 1; min-width: 0; text-align: left; }
+.list li .chap { text-align: left; }
+@media (min-width: 860px) {
+    .sort-bottom .list li .bname,
+    .wrap > .box .list li .bname { flex: none; width: 32%; }
+    .sort-bottom .list li .chap,
+    .wrap > .box .list li .chap { flex: 1; max-width: none; text-align: left; }
+    .sort-bottom .list li .author-col,
+    .wrap > .box .list li .author-col { width: 120px; text-align: left; }
+}
+
+/* 右侧榜单（人气小说榜 / 最新入库）：书名优先最大展示，作者列紧凑限宽右对齐 */
+.pc-row .box:last-child .list li .bname,
+.sort-bottom .box:last-child .list li .bname {
+    flex: 1;
+    width: auto !important;
+    min-width: 0;
+    padding-right: 8px;
+}
+.pc-row .box:last-child .list li .chap,
+.sort-bottom .box:last-child .list li .chap {
+    flex: none !important;
+    max-width: 78px !important;
+    text-align: right !important;
+    color: #999;
+    font-size: 12px;
+}
+
+/* 热门推荐卡片内部：封面(50%) 与 简介信息(50%) 严格 1:1 平均占地 */
+.rec-item {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+}
+.rec-item img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 3/4 !important;
+    object-fit: cover !important;
+}
+.rec-item .rec-info {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+/* 锁定双栏网格宽度，防止长书名或长章节标题撑破容器超宽 */
+@media (min-width: 860px) {
+    .pc-row { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr) !important; }
+    .sort-bottom { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr) !important; }
+}
+.sort-bottom .box,
+.pc-row .box {
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+.sort-bottom .list li .chap {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+/* 目录页(book.php)与阅读页(read.php)抽离合并样式 */
+@media (min-width: 860px) {
+    .sort-bottom { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .rd-box { padding: 24px 44px !important; }
+    .rd-body { font-size: 19px !important; }
+}
+.bk-top { display: flex; gap: 16px; }
+.bk-top img { width: 112px; height: 150px; object-fit: cover; border-radius: 4px; flex-shrink: 0; border: 1px solid #eee; }
+.bk-meta { flex: 1; min-width: 0; }
+.bk-meta h1 { font-size: 19px; margin-bottom: 6px; color: #222; }
+.bk-meta p { font-size: 13px; color: #666; margin-bottom: 4px; }
+.bk-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.bk-btn { padding: 7px 16px; border-radius: 4px; font-size: 13px; background: #009688; color: #fff; border: none; cursor: pointer; }
+.bk-btn.sub { background: #1E9FFF; }
+.bk-btn.shelf { background: #FFB800; color: #222; font-weight: 600; }
+.bk-intro { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #eee; font-size: 13px; color: #555; line-height: 1.7; }
+.chap-grid { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+.chap-grid a { padding: 9px 4px; border-bottom: 1px solid #f2f2f2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 768px) { .chap-grid { grid-template-columns: repeat(3, 1fr); } }
+.rd-crumb { font-size: 13px; color: #666; margin-bottom: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.rd-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #eee; margin-bottom: 16px; }
+.rd-tools button { padding: 4px 10px; border: 1px solid #dcdfe6; background: #fff; border-radius: 3px; cursor: pointer; font-size: 12px; color: #333; }
+.rd-title { font-size: 20px; font-weight: 700; text-align: center; margin: 14px 0 6px; }
+.rd-sub { text-align: center; font-size: 12px; color: #888; margin-bottom: 20px; }
+.rd-body { font-size: 18px; line-height: 1.9; letter-spacing: 0.5px; word-break: break-all; }
+.rd-body p { text-indent: 2em; margin-bottom: 14px; }
+.rd-pager { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #eee; text-align: center; }
+.rd-pager a { padding: 9px 0; background: #009688; color: #fff; border-radius: 4px; font-size: 14px; }
+.rd-pager a.dis { background: #ccc; pointer-events: none; }
+body.bg-green .box { background: #CCE8CF !important; color: #222; }
+body.bg-warm .box { background: #F5EEDB !important; color: #333; }
+body.bg-dark { background: #121212 !important; }
+body.bg-dark .box { background: #1e1e1e !important; color: #bbb; border-color: #333; }
+body.bg-dark .rd-tools, body.bg-dark .rd-pager { border-color: #333; }
+
+/* 全站体验细节优化：榜单Top3徽章 + 封面悬停动效 + 夜间护眼对比度优化 */
+.rec-item { transition: transform .2s, box-shadow .2s; }
+.rec-item:hover { transform: translateY(-2px); }
+.list li:nth-child(1) .tag { background: #FF5722; color: #fff; padding: 1px 6px; border-radius: 3px; font-size: 11px; }
+.list li:nth-child(2) .tag { background: #FF9800; color: #fff; padding: 1px 6px; border-radius: 3px; font-size: 11px; }
+.list li:nth-child(3) .tag { background: #FFB800; color: #fff; padding: 1px 6px; border-radius: 3px; font-size: 11px; }
+.sort-bottom .box:first-child .list li .tag { background: transparent !important; color: #009688 !important; padding: 0 !important; font-size: 12px !important; }
+
+/* 阅读页夜间模式细节完善 */
+body.bg-dark .hd { background: #1a1a1a; border-bottom: 1px solid #2c2c2c; }
+body.bg-dark .nav { background: #181818; border-color: #2c2c2c; }
+body.bg-dark .nav a { color: #999; }
+body.bg-dark .rd-crumb, body.bg-dark .rd-sub { color: #777; }
+body.bg-dark .rd-tools button { background: #2a2a2a; border-color: #444; color: #ccc; }
+body.bg-dark .rd-pager a { background: #00796b; }
+body.bg-dark .rd-pager a.dis { background: #333; color: #666; }
+.rd-pager a { padding: 11px 0 !important; font-weight: 600; }
+.rd-body { user-select: none; -webkit-user-select: none; -moz-user-select: none; }
+
+.hd {
+    background: linear-gradient(135deg, #009688 0%, #00695c 100%) !important;
+    padding: 14px 0 !important;
+    box-shadow: 0 2px 8px rgba(0, 150, 136, 0.22);
+}
+.hd .wrap > div:first-child a,
+.hd h1 a {
+    color: #ffffff !important;
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    letter-spacing: 1px;
+}
+.hd-links a {
+    color: #ffffff !important;
+    border-radius: 20px !important;
+    padding: 5px 12px !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    transition: all 0.2s ease !important;
+}
+.hd-links a:hover {
+    background: rgba(255, 255, 255, 0.28) !important;
+    transform: translateY(-1px);
+}
+.nav {
+    background: #ffffff !important;
+    border-bottom: none !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+    padding: 8px 0 !important;
+    margin-bottom: 14px !important;
+}
+.nav .wrap { gap: 8px !important; scrollbar-width: none; -ms-overflow-style: none; }
+.nav .wrap::-webkit-scrollbar { display: none; }
+.nav a {
+    padding: 6px 16px !important;
+    border-radius: 20px !important;
+    border-bottom: none !important;
+    font-size: 14px !important;
+    color: #444 !important;
+    background: #f5f7f8;
+    transition: all 0.2s ease !important;
+}
+.nav a:hover { background: #e0f2f1 !important; color: #00796b !important; }
+.nav a.active {
+    background: linear-gradient(135deg, #009688 0%, #00897b 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 6px rgba(0, 150, 136, 0.3);
+}
+@media (min-width: 860px) {
+    .nav .wrap { justify-content: space-between; }
+    .nav a { flex: 1; text-align: center; padding: 7px 0 !important; }
+}
+
+/* 站名文字流光渐变（纯白 -> 鎏金亮色渐变，高对比度清晰醒目） */
+.hd .wrap > div:first-child a,
+.hd h1 a {
+    background: linear-gradient(90deg, #ffffff 0%, #fff3b0 55%, #ffd166 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.5px;
+    text-shadow: none !important;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+/* 胶囊按钮：鼠标悬停渐变流光 + 鼠标点住(:active)按压反馈效果 */
+.hd-links a,
+.nav a {
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.14s ease, background 0.22s ease, box-shadow 0.22s ease, color 0.2s ease !important;
+}
+.nav a:hover {
+    background: linear-gradient(135deg, #26a69a 0%, #00897b 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(0, 137, 123, 0.25);
+}
+.hd-links a:active,
+.nav a:active {
+    transform: scale(0.95) translateY(1px) !important;
+    background: linear-gradient(135deg, #00796b 0%, #004d40 100%) !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* 首页六大分类推荐矩阵（PC 3列×2行 / 平板 2列 / 手机 1列自适应） */
+.cat-matrix { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+.cat-matrix .box { margin-bottom: 0 !important; }
+.cat-matrix .list li .tag { background: transparent !important; color: #009688 !important; padding: 0 !important; font-size: 12px !important; }
+@media (min-width: 768px) { .cat-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .cat-matrix { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 目录页标签与按钮加粗鲜亮升级 */
+.bk-tags {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #e8e8e8;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.bk-tag-hd {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+}
+.bk-tag {
+    display: inline-block;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #00796b;
+    background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+    border: 1px solid #80cbc4;
+    border-radius: 16px;
+    letter-spacing: 0.3px;
+}
+.bk-tag-author {
+    color: #fff !important;
+    background: linear-gradient(135deg, #009688 0%, #00796b 100%) !important;
+    border-color: #00897b !important;
+    box-shadow: 0 2px 5px rgba(0, 150, 136, 0.25);
+}
+.bk-tag-author:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+.bk-btn {
+    font-weight: 700 !important;
+    box-shadow: 0 2px 6px rgba(0, 150, 136, 0.25);
+}
+
+/* 目录页简介下方标签项：极致加粗与高饱和鲜亮高亮 */
+.bk-tags {
+    margin-top: 14px !important;
+    padding-top: 12px !important;
+    border-top: 1px dashed #d0e8e4 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+.bk-tag-hd {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #00695c !important;
+}
+.bk-tag {
+    display: inline-block !important;
+    padding: 5px 13px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #005a4f !important;
+    background: linear-gradient(135deg, #b2f5ea 0%, #81e6d9 100%) !important;
+    border: 1px solid #38b2ac !important;
+    border-radius: 18px !important;
+    box-shadow: 0 2px 5px rgba(56, 178, 172, 0.22) !important;
+}
+.bk-tag-author {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #ff7043 0%, #f4511e 100%) !important;
+    border: 1px solid #e64a19 !important;
+    box-shadow: 0 2px 6px rgba(244, 81, 30, 0.3) !important;
+}
+
+/* 手机端 (< 768px) 专属自适应精准修复：限制封面不过大 + 顶部分类完整换行显示 */
+@media (max-width: 767px) {
+    /* 1. 手机端顶栏紧凑排布，防止站名与右侧功能胶囊挤换行 */
+    .hd { padding: 10px 0 !important; }
+    .hd .wrap > div:first-child a,
+    .hd h1 a { font-size: 18px !important; letter-spacing: 0.5px !important; }
+    .hd-links { gap: 4px !important; }
+    .hd-links a { padding: 4px 8px !important; font-size: 12px !important; }
+
+    /* 2. 手机端分类导航：取消横向裁切溢出，改为 5 列紧凑网格，一屏完整显示全部 9 个分类 */
+    .nav { padding: 6px 0 !important; }
+    .nav .wrap {
+        display: grid !important;
+        grid-template-columns: repeat(6, 1fr) !important;
+        gap: 6px !important;
+        overflow: visible !important;
+    }
+    .nav a {
+        padding: 5px 0 !important;
+        font-size: 13px !important;
+        text-align: center !important;
+        border-radius: 14px !important;
+    }
+
+    /* 3. 手机端热门推荐卡片：恢复左侧固定小封面(76px×102px) + 右侧简介，彻底解决封面占半屏过大问题 */
+    .rec-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+    .rec-item {
+        display: flex !important;
+        grid-template-columns: none !important;
+        gap: 10px !important;
+        align-items: flex-start !important;
+    }
+    .rec-item img {
+        width: 76px !important;
+        height: 102px !important;
+        aspect-ratio: auto !important;
+        flex-shrink: 0 !important;
+    }
+    .rec-item .rec-info {
+        flex: 1 !important;
+        width: auto !important;
+    }
+
+    /* 4. 手机端列表精简隐藏多余次要列，保障书名与最新章节完整清晰 */
+    .list li .author-col,
+    .list li .time-col { display: none !important; }
+}
+
+/* 手机端顶部站名严格单行 + 分类默认折叠点击弹出（电脑端保持平铺） */
+.m-only { display: none !important; }
+@media (max-width: 767px) {
+    .m-only { display: inline-block !important; }
+    .hd .wrap {
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+    }
+    .hd .wrap > div:first-child {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+    }
+    .hd .wrap > div:first-child a,
+    .hd h1 a {
+        font-size: 17px !important;
+        letter-spacing: 0 !important;
+        white-space: nowrap !important;
+    }
+    .hd-links {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .hd-links::-webkit-scrollbar { display: none; }
+    .hd-links a {
+        padding: 4px 7px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+    }
+    /* 默认隐藏分类导航条，点击【☰ 分类】后展开弹出 */
+    .nav {
+        display: none !important;
+        padding: 8px 0 !important;
+        border-bottom: 1px solid #e6ecea !important;
+    }
+    .nav.open {
+        display: block !important;
+        animation: fadeDown 0.18s ease;
+    }
+    .nav .wrap {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 6px !important;
+    }
+}
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 目录页操作按钮胶囊化 + 手机端隐藏同类人气推荐且三按钮严格一排 */
+.bk-btns .bk-btn {
+    border-radius: 20px !important;
+    text-align: center !important;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.bk-btns .bk-btn:active {
+    transform: scale(0.96);
+}
+@media (max-width: 767px) {
+    /* 1. 手机端目录页隐藏右侧【同类人气推荐】模块 */
+    .pc-row .box:has(.bk-top) + .box {
+        display: none !important;
+    }
+    /* 2. 【开始阅读】【直达最新】【+ 加入书架】三个胶囊按钮严格等宽排成一排 */
+    .bk-btns {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6px !important;
+        width: 100% !important;
+        margin-top: 10px !important;
+    }
+    .bk-btns .bk-btn {
+        padding: 7px 2px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+}
+
+/* 手机端 (< 768px) 目录页热门标签取消胶囊高亮，改为紧凑纯文字流式排列 */
+@media (max-width: 767px) {
+    .bk-tags {
+        display: block !important;
+        margin-top: 10px !important;
+        padding-top: 8px !important;
+        line-height: 1.7 !important;
+    }
+    .bk-tag-hd {
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        color: #555 !important;
+        margin-right: 4px !important;
+    }
+    .bk-tag,
+    .bk-tag-author {
+        display: inline !important;
+        padding: 0 !important;
+        margin-right: 8px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: #009688 !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+}
+
+/* 目录页章节分页选择器样式（PC + 手机自适应） */
+.chap-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed #e6ecea;
+}
+.chap-pager .pg-btn {
+    padding: 7px 14px;
+    background: #009688;
+    color: #fff;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.chap-pager .pg-btn.dis {
+    background: #d8dee0;
+    color: #888;
+    pointer-events: none;
+}
+.chap-pager .pg-sel {
+    height: 33px;
+    padding: 0 10px;
+    border: 1px solid #80cbc4;
+    border-radius: 4px;
+    background: #f4fbf9;
+    color: #00695c;
+    font-size: 13px;
+    font-weight: 600;
+    max-width: 190px;
+    cursor: pointer;
+}
+
+/* 手机端 (< 768px) 阅读页背景与字号工具栏强制单行紧凑排列 */
+@media (max-width: 767px) {
+    .rd-tools {
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        gap: 3px !important;
+        font-size: 0 !important; /* 隐藏“背景：”“字号：”纯文字标签释放宽度 */
+        padding-bottom: 10px !important;
+        margin-bottom: 12px !important;
+    }
+    .rd-tools > div {
+        display: flex !important;
+        align-items: center !important;
+        gap: 3px !important;
+    }
+    .rd-tools button {
+        padding: 4px 6px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+        line-height: 1.2 !important;
+    }
+}
+
+/* 电脑端目录页标签取消胶囊外观，改为鲜亮加粗纯文字高亮 */
+.bk-tags {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px 14px !important;
+}
+.bk-tag {
+    display: inline !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #00897b !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+.bk-tag-author {
+    display: inline !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #e65100 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+}
+.bk-tag-author:hover {
+    color: #bf360c !important;
+    transform: none !important;
+}
+
+/* 全站底部免责声明与版权栏样式 */
+.ft { margin-top: 24px !important; padding: 20px 12px 28px !important; border-top: 1px solid #e6ecea !important; background: #fff !important; text-align: center !important; }
+.ft-disclaimer { max-width: 820px; margin: 0 auto 8px; font-size: 12px; color: #888; line-height: 1.7; }
+.ft-copy { font-size: 12px; color: #666; }
+.ft-copy a { color: #009688; }
+body.bg-dark .ft { background: #1a1a1a !important; border-color: #2c2c2c !important; }
+body.bg-dark .ft-disclaimer { color: #666; }
+
+/* 锁定全站垂直滚动条槽位，消除短页面切换时的水平右移抖动 */
+html { overflow-y: scroll !important; scrollbar-gutter: stable !important; }
+
+
+/* 小说旗风格双排头部与响应式分类面板 */
+html, body { max-width: 100%; overflow-x: hidden; }
+.m-top-bar { display: none; }
+.hd-links a.u-pill { background: rgba(255,255,255,0.18) !important; padding: 2px 8px !important; border-radius: 12px !important; font-weight: 500 !important; }
+@media (max-width: 768px) {
+    .hd .wrap { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; align-items: center !important; padding: 9px 10px !important; gap: 4px !important; }
+    .hd-logo a { font-size: 15px !important; font-weight: 700 !important; white-space: nowrap !important; letter-spacing: -0.3px; }
+    .hd-links { display: flex !important; align-items: center !important; gap: 5px !important; width: auto !important; flex-shrink: 0 !important; }
+    .hd-links a { margin: 0 !important; font-size: 12px !important; color: rgba(255,255,255,0.95) !important; white-space: nowrap !important; }
+    .hd-links a.u-pill { background: rgba(255,255,255,0.18) !important; padding: 2px 5px !important; border-radius: 10px !important; font-size: 11.5px !important; }
+    .m-top-bar { display: grid !important; grid-template-columns: repeat(6, 1fr) !important; background: #ffffff !important; border-bottom: 1px solid #e2e8f0 !important; text-align: center !important; height: 38px !important; line-height: 38px !important; font-size: 14px !important; margin-bottom: 10px !important; box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important; }
+    .m-top-bar a { color: #334155 !important; font-weight: 500 !important; position: relative !important; display: block !important; }
+    .m-top-bar a.on { color: #009688 !important; font-weight: 700 !important; }
+    .m-top-bar a.on::after { content: ""; position: absolute; bottom: 0; left: 28%; right: 28%; height: 2.5px; background: #009688; border-radius: 2px; }
+    .nav { display: none !important; margin-top: -10px !important; margin-bottom: 10px !important; }
+    .nav.open { display: block !important; background: #f8fafc !important; border-bottom: 1px solid #e2e8f0 !important; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important; animation: navFadeIn .18s ease-out; }
+    @keyframes navFadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+    .nav .wrap { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 8px !important; padding: 12px !important; white-space: normal !important; }
+    .nav a { display: flex !important; align-items: center !important; justify-content: center !important; height: 34px !important; padding: 0 4px !important; font-size: 13px !important; background: #ffffff !important; color: #334155 !important; border: 1px solid #e2e8f0 !important; border-radius: 7px !important; font-weight: 500 !important; }
+    .nav a.active, .nav a.on { background: #009688 !important; color: #ffffff !important; border-color: #009688 !important; font-weight: 600 !important; }
+}
+@media (max-width: 768px) {
+    .nav a.pc-only { display: none !important; }
+}
+
+/* 手机端双排头部（第一排品牌+第二排导航+展开分类面板）粘性固定吸顶 */
+@media (max-width: 768px) {
+    .hd { position: sticky !important; top: 0 !important; z-index: 1002 !important; }
+    .m-top-bar { position: sticky !important; top: 44px !important; z-index: 1001 !important; }
+    .nav.open { position: sticky !important; top: 82px !important; z-index: 1000 !important; }
+}
+
+/* 排行榜前3名金银铜徽章与阅读页悬浮快捷按钮 */
+.rank-list li:nth-child(1) .rank-num, .box .list li:nth-child(1) .num { background: linear-gradient(135deg,#f59e0b,#d97706)!important; color:#fff!important; font-weight:700; }
+.rank-list li:nth-child(2) .rank-num, .box .list li:nth-child(2) .num { background: linear-gradient(135deg,#94a3b8,#64748b)!important; color:#fff!important; font-weight:700; }
+.rank-list li:nth-child(3) .rank-num, .box .list li:nth-child(3) .num { background: linear-gradient(135deg,#d97706,#b45309)!important; color:#fff!important; font-weight:700; }
+.rd-float-nav { position:fixed; right:14px; bottom:74px; display:flex; flex-direction:column; gap:8px; z-index:990; }
+.rd-float-nav button { width:36px; height:36px; border-radius:50%; border:1px solid rgba(0,0,0,.08); background:rgba(255,255,255,.88); color:#334155; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,.1); cursor:pointer; backdrop-filter:blur(4px); }
+body.bg-dark .rd-float-nav button { background:rgba(30,41,59,.88); color:#e2e8f0; border-color:#334155; }
+
+/* 隐藏阅读页重复的原版回顶按钮，统一使用精致上下快捷悬浮球 */
+body:has(.rd-float-nav) #backTop, body:has(.rd-float-nav) .back-top, body:has(.rd-float-nav) [onclick*="scrollTo(0,0)"] { display:none!important; }
+.rd-float-nav { right:12px!important; bottom:68px!important; gap:6px!important; }
+.rd-float-nav button { width:34px!important; height:34px!important; background:rgba(0,150,136,.85)!important; color:#fff!important; border:none!important; font-weight:700; }
+
+/* 阅读页底部「热门推荐」书名标签化美化，防止手机端粘连误触 */
+.rd-rec-links a, .box:has(.rd-rec-links) a { display:inline-block; background:#f1f5f9; padding:4px 9px; border-radius:4px; margin:3px 4px 3px 0; font-size:13px; }

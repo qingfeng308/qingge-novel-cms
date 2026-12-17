@@ -1,0 +1,18 @@
+# 1. 安全防护：屏蔽恶意扫描器探测默认 /admin 目录（直接返回 403）
+location ^~ /admin {
+    deny all;
+    return 403;
+}
+
+# 2. 安全防护：禁止外部直接访问模板源码、编译缓存与配置文件
+location ~* ^/(themes|runtime|configs)/.*\.(html|php|txt|log)$ {
+    deny all;
+    return 403;
+}
+
+# 3. 核心伪静态路由分发（支持阅读记录、网站地图、拼音分类、全本/排行及所有自定义 URL）
+rewrite ^/history\.html$ /history.php last;
+rewrite ^/sitemap\.xml$ /sitemap.php last;
+location / {
+    try_files $uri $uri/ /router.php?$args;
+}

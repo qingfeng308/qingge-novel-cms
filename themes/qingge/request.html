@@ -1,0 +1,24 @@
+{include file="header.html"}
+<div class="box" style="width:100%;">
+    <div class="box-hd"><span>🙋 读者求书登记（找不到想看的书？留言告诉我们）</span></div>
+    <div style="padding:16px;">
+        {if !empty($msg)}<div style="background:#ecfdf5;color:#059669;padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13px;">{$msg}</div>{/if}
+        <form method="post" action="/index.php?req=1" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
+            <input type="text" name="bname" placeholder="请输入求书书名（必填）" required style="flex:1;min-width:180px;height:38px;padding:0 12px;border:1px solid #cbd5e1;border-radius:6px;">
+            <input type="text" name="author" placeholder="作者名（选填）" style="width:150px;height:38px;padding:0 12px;border:1px solid #cbd5e1;border-radius:6px;">
+            <input type="text" name="remark" placeholder="备注（如平台或简介，选填）" style="flex:1;min-width:180px;height:38px;padding:0 12px;border:1px solid #cbd5e1;border-radius:6px;">
+            <button type="submit" style="height:38px;padding:0 20px;background:#009688;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">提交求书</button>
+        </form>
+        <div class="box-hd" style="padding-left:0;"><span>📋 最近读者求书列表</span></div>
+        <ul class="list">
+            {foreach $list as $r}
+            <li>
+                <span class="bname"><span class="tag">{if $r['status']==1}[已上架]{else}[待处理]{/if}</span>《{$r['articlename']}》</span>
+                <span class="chap">{$r['author']} {$r['remark']}</span>
+                <span class="time-col">{date('m-d H:i', $r['addtime'])}</span>
+            </li>
+            {/foreach}
+        </ul>
+    </div>
+</div>
+{include file="footer.html"}

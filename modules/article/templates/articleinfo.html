@@ -1,0 +1,86 @@
+{include file="header.html"}
+<div class="rd-crumb">
+    <div><a href="/">首页</a> &gt; <a href="{build_sort_url($curSort)}">{$sortName}</a> &gt; <span>{$book['articlename']}</span></div>
+    <a href="#all-chaps" style="color:#009688;">直达底部 ↓</a>
+</div>
+<div class="pc-row">
+    <div class="box">
+        <div class="bk-top">
+            <img src="{$cover}" alt="{$book['articlename']}" decoding="async">
+            <div class="bk-meta">
+                <h1>{$book['articlename']}</h1>
+                <p>作者：<a href="{$authorUrl}" style="color:#009688;font-weight:600;">{$book['author']}</a> &nbsp;|&nbsp; 分类：<a href="{build_sort_url($curSort)}">{$sortName}</a></p>
+                <p>状态：{$statusText} &nbsp;|&nbsp; 更新：{$updateTime}</p>
+                <p style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">最新：<a href="{build_read_url($aid, $book['lastchapterid'])}" style="color:#009688;">{$book['lastchapter']}</a></p>
+                <div class="bk-btns">
+                    {if !empty($firstCid)}<a class="bk-btn" href="{build_read_url($aid, $firstCid)}">开始阅读</a>{/if}
+                    {if !empty($book['lastchapterid'])}<a class="bk-btn sub" href="{build_read_url($aid, $book['lastchapterid'])}">直达最新</a>{/if}
+                    <button type="button" class="bk-btn shelf" onclick="addShelf({$aid})">+ 加入书架</button>
+                </div>
+            </div>
+        </div>
+        <div class="bk-intro">{! $introHtml}</div>
+        <div class="bk-tags">
+            <span class="bk-tag-hd">🏷️ 热门标签：</span>
+            <span class="bk-tag">{$book['articlename']}</span>
+            <span class="bk-tag">{$book['articlename']}最新章节</span>
+            <span class="bk-tag">{$book['articlename']}全文免费阅读</span>
+            <a class="bk-tag bk-tag-author" href="{$authorUrl}">✍️ {$book['author']}</a>
+        </div>
+    </div>
+
+    {if !empty($randBooks)}
+    <div class="box">
+        <div class="box-hd">🏆 同类人气推荐</div>
+        <ul class="list">
+            {foreach $randBooks as $rb}
+            <li><a class="bname" href="{build_book_url($rb['articleid'])}"><span class="tag">[{$rb['rank']}]</span>{$rb['articlename']}</a><span class="chap">{$rb['author']}</span></li>
+            {/foreach}
+        </ul>
+    </div>
+    {/if}
+</div>
+
+{if !empty($lastChaps)}
+<div class="box">
+    <div class="box-hd">⚡ {$book['articlename']} 最新更新章节</div>
+    <div class="chap-grid">
+        {foreach $lastChaps as $c}<a href="{build_read_url($aid, $c['chapterid'])}">{$c['chaptername']}</a>{/foreach}
+    </div>
+</div>
+{/if}
+
+<div class="box">
+    <div class="box-hd">
+        <span>📖 {$book['articlename']} 章节列表（共 {$chapTotal} 章）</span>
+        <a href="{build_book_url($aid)}?order={$toggleOrder}&page=1#all-chaps" style="font-size:12px;color:#009688;font-weight:normal;">{$toggleLabel}</a>
+    </div>
+    <div class="chap-grid" id="all-chaps">
+        {foreach $chapters as $c}<a href="{build_read_url($aid, $c['chapterid'])}">{$c['chaptername']}</a>{/foreach}
+    </div>
+    {if $totalPages > 1}
+    <div class="chap-pager">
+        <a class="pg-btn {if $curPage <= 1}dis{/if}" href="{build_book_url($aid)}?order={$orderDir}&page={$prevPage}#all-chaps">← 上一页</a>
+        <select class="pg-sel" onchange="location.href='{build_book_url($aid)}?order={$orderDir}&page='+this.value+'#all-chaps'">
+            {foreach $pageOptions as $opt}
+                <option value="{$opt['p']}" {if !empty($opt['sel'])}selected{/if}>{$opt['label']}</option>
+            {/foreach}
+        </select>
+        <a class="pg-btn {if $curPage >= $totalPages}dis{/if}" href="{build_book_url($aid)}?order={$orderDir}&page={$nextPage}#all-chaps">下一页 →</a>
+    </div>
+    {/if}
+</div>
+
+{if !empty($relBooks)}
+<div class="box">
+    <div class="box-hd">🔥 热门新书推荐</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:#555;">
+        {foreach $relBooks as $rel}<a href="{build_book_url($rel['articleid'])}">{$rel['articlename']}</a>{/foreach}
+    </div>
+</div>
+{/if}
+
+<script>
+function addShelf(aid) { fetch('/user.php', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'action=ajax_add&aid='+aid }).then(r => r.json()).then(d => { alert(d.ok ? '✅ 已加入云端书架！' : '请先登录后再加入云端书架'); if (!d.ok) location.href = '/user.php?act=login'; }); }
+</script>
+{include file="footer.html"}

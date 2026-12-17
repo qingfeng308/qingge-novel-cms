@@ -1,0 +1,18 @@
+{include file="header.html"}
+<div class="box" style="width:100%;">
+    <div class="box-hd"><span>📚 我的会员书架（共 {$total} 本）</span></div>
+    {if $total == 0}
+        <div style="padding:40px;text-align:center;color:#94a3b8;">书架空空如也，快去挑几本喜欢的小说加入书架吧！</div>
+    {else}
+        <ul class="list">
+            {foreach $cases as $c}
+            <li>
+                <a class="bname" href="{build_book_url($c['articleid'])}">{$c['articlename']}</a>
+                <a class="chap" href="{build_read_url($c['articleid'], $c['chapterid'])}">书签：{$c['chaptername']}</a>
+                <span class="time-col">{$c['fmt_time']}</span>
+            </li>
+            {/foreach}
+        </ul>
+    {/if}
+</div>
+{include file="footer.html"}

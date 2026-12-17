@@ -1,0 +1,22 @@
+{include file="header.html"}
+<div class="rd-crumb"><div><a href="/">首页</a> &gt; <span>{$author}的全部作品</span></div></div>
+<div class="box">
+    <div class="box-hd">✍️ 作者「{$author}」的全部小说作品</div>
+    {if empty($books)}
+        <p style="color:#999;padding:24px 0;text-align:center;">暂未收录该作者的其他作品</p>
+    {else}
+        <div class="rec-grid">
+            {foreach $books as $b}
+            <a class="rec-item" href="{build_book_url($b['articleid'])}">
+                <img src="{$b['cover']}" loading="lazy" decoding="async">
+                <div class="rec-info">
+                    <div class="rec-title">{$b['articlename']}</div>
+                    <div class="rec-intro">{$b['short_intro']}</div>
+                    <div class="rec-meta"><span>{$b['sortname']}</span><span style="color:#009688;">{$b['status_text']}</span></div>
+                </div>
+            </a>
+            {/foreach}
+        </div>
+    {/if}
+</div>
+{include file="footer.html"}

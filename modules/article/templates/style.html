@@ -1,0 +1,54 @@
+{include file="header.html"}
+<div class="rd-crumb">
+    <div><a href="/">首页</a> &gt; <a href="{build_sort_url($sortid)}">{$sortName}</a> &gt; <a href="{build_book_url($aid)}">{$book['articlename']}</a> &gt; <span>{$displayChapName}</span></div>
+    <div style="color:#999;">支持键盘 ← → 翻页</div>
+</div>
+<div class="box rd-box">
+    <div class="rd-tools">
+        <div>背景：<button type="button" onclick="setBg('')">默认</button> <button type="button" onclick="setBg('bg-green')" style="background:#CCE8CF;">护眼</button> <button type="button" onclick="setBg('bg-warm')" style="background:#F5EEDB;">羊皮</button> <button type="button" onclick="setBg('bg-dark')" style="background:#222;color:#fff;">夜间</button></div>
+        <div>字号：<button type="button" onclick="chgSize(-1)">A-</button> <button type="button" onclick="chgSize(1)">A+</button> <button type="button" onclick="addShelf({$aid})" style="background:#FFB800;border-color:#FFB800;font-weight:600;">+ 书架</button></div>
+    </div>
+    <h1 class="rd-title">{$displayChapName}</h1>
+    <div class="rd-sub">书名：<a href="{build_book_url($aid)}" style="color:#009688;">{$book['articlename']}</a> &nbsp;|&nbsp; 作者：<a href="{$authorUrl}" style="color:#009688;">{$book['author']}</a></div>
+    <div class="rd-body" id="rd-content">
+        {if empty($lines)}
+            <p style="text-align:center;text-indent:0;color:#999;padding:40px 0;">章节内容加载中或暂未同步，请稍后刷新重试...</p>
+        {else}
+            {foreach $lines as $line}<p>{$line}</p>{/foreach}
+        {/if}
+    </div>
+    <div class="rd-pager">
+        <a id="prev-link" class="{if empty($prevUrl)}dis{/if}" href="{if !empty($prevUrl)}{$prevUrl}{else}javascript:;{/if}">{$prevLabel}</a>
+        <a href="{build_book_url($aid)}" style="background:#1E9FFF;">返回目录</a>
+        <a id="next-link" class="{if empty($nextUrl)}dis{/if}" href="{if !empty($nextUrl)}{$nextUrl}{else}javascript:;{/if}">{$nextLabel}</a>
+    </div>
+</div>
+{if !empty($hotLinks)}
+<div class="box">
+    <div class="box-hd">🔥 热门好书推荐</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:#555;">
+        {foreach $hotLinks as $hl}<a href="{build_book_url($hl['articleid'])}">{$hl['articlename']}</a>{/foreach}
+    </div>
+</div>
+{/if}
+<script>
+const savedBg = localStorage.getItem('rd_bg') || ''; if (savedBg) document.body.className = savedBg;
+let curSize = parseInt(localStorage.getItem('rd_size') || '18', 10); document.getElementById('rd-content').style.fontSize = curSize + 'px';
+function setBg(cls) { document.body.className = cls; localStorage.setItem('rd_bg', cls); }
+function chgSize(d) { curSize = Math.max(14, Math.min(28, curSize + d)); document.getElementById('rd-content').style.fontSize = curSize + 'px'; localStorage.setItem('rd_size', curSize); }
+function addShelf(aid) { fetch('/user.php', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'action=ajax_add&aid='+aid }).then(r => r.json()).then(d => { alert(d.ok ? '✅ 已加入云端书架！' : '请先登录后再加入书架'); if (!d.ok) location.href = '/user.php?act=login'; }); }
+document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { const p = document.getElementById('prev-link'); if (p && !p.classList.contains('dis')) location.href = p.href; }
+    if (e.key === 'ArrowRight') { const n = document.getElementById('next-link'); if (n && !n.classList.contains('dis')) location.href = n.href; }
+});
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("copy", e => e.preventDefault());
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && ["c","s","u","p"].includes(e.key.toLowerCase())) e.preventDefault(); });
+try {
+    let h = JSON.parse(localStorage.getItem('read_history') || '[]');
+    const cur = { aid: {$aid}, bname: {! $bookJson}, cid: {$cid}, cname: {! $chapJson} };
+    h = h.filter(x => x.aid !== cur.aid); h.unshift(cur); localStorage.setItem('read_history', JSON.stringify(h.slice(0, 30)));
+} catch(e) {}
+</script>
+{if !empty($nextUrl)}<link rel="prefetch" href="{$nextUrl}">{/if}
+{include file="footer.html"}

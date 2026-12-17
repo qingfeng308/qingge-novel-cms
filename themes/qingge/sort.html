@@ -1,0 +1,74 @@
+{include file="header.html"}
+
+<div class="rd-crumb">
+    <div><a href="/">首页</a> &gt; <span>{$sName}小说频道</span></div>
+    <div style="color:#999;">共收录 {$totalBooks} 本（第 {$curPage}/{$totalPages} 页）</div>
+</div>
+
+{if !empty($topBooks)}
+<div class="pc-row">
+    <div class="box">
+        <div class="box-hd">🎲 {$sName}随机精选</div>
+        <div class="rec-grid">
+            {foreach $topBooks as $b}
+            <a class="rec-item" href="{build_book_url($b['articleid'])}">
+                <img src="{$b['cover']}" loading="lazy" decoding="async">
+                <div class="rec-info">
+                    <div class="rec-title">{$b['articlename']}</div>
+                    <div class="rec-intro">{$b['short_intro']}</div>
+                    <div class="rec-meta"><span>{$b['author']}</span><span style="color:#009688;">{$b['status_text']}</span></div>
+                </div>
+            </a>
+            {/foreach}
+        </div>
+    </div>
+    <div class="box">
+        <div class="box-hd">🏆 {$sName}人气榜</div>
+        <ul class="list">
+            {foreach $hotBooks as $b}
+            <li><a class="bname" href="{build_book_url($b['articleid'])}"><span class="tag">[{$b['rank']}]</span>{$b['articlename']}</a><span class="chap">{$b['author']}</span></li>
+            {/foreach}
+        </ul>
+    </div>
+</div>
+{/if}
+
+<div class="sort-bottom">
+    <div class="box">
+        <div class="box-hd">🆕 {$sName}最近更新列表</div>
+        <ul class="list">
+            {foreach $newBooks as $b}
+            <li>
+                <a class="bname" href="{build_book_url($b['articleid'])}"><span class="tag">[{$b['sortname']}]</span>{$b['articlename']}</a>
+                <a class="chap" href="{build_read_url($b['articleid'], $b['lastchapterid'])}">{$b['lastchapter']}</a>
+                <span class="author-col">{$b['author']}</span>
+                <span class="time-col">{$b['updatetime']}</span>
+            </li>
+            {/foreach}
+        </ul>
+        {if $totalPages > 1}
+        <div class="chap-pager">
+            <a class="pg-btn {if $curPage <= 1}dis{/if}" href="{$prevUrl}">← 上一页</a>
+            <select class="pg-sel" onchange="location.href=this.value">
+                {foreach $pageOptions as $opt}
+                    <option value="{$opt['url']}" {if !empty($opt['sel'])}selected{/if}>{$opt['label']}</option>
+                {/foreach}
+            </select>
+            <a class="pg-btn {if $curPage >= $totalPages}dis{/if}" href="{$nextUrl}">下一页 →</a>
+        </div>
+        {/if}
+    </div>
+
+    {if !empty($inBooks)}
+    <div class="box">
+        <div class="box-hd">📥 {$sName}最新入库</div>
+        <ul class="list">
+            {foreach $inBooks as $b}
+            <li><a class="bname" href="{build_book_url($b['articleid'])}"><span class="tag">{$b['rank']}.</span>{$b['articlename']}</a><span class="chap">{$b['author']}</span></li>
+            {/foreach}
+        </ul>
+    </div>
+    {/if}
+</div>
+
+{include file="footer.html"}

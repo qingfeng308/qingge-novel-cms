@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{$pageTitle}</title>
+<meta name="keywords" content="{$pageKeywords}">
+<meta name="description" content="{$pageDesc}">
+{if !empty($canonical)}<link rel="canonical" href="{$canonical}">{/if}
+<link rel="icon" type="image/png" href="/favicon.png?v=2">
+<link rel="stylesheet" href="/css/style.css?v={$cssVer}">
+{if (SITE_CFG['site_skin'] ?? '') === 'qidian'}<style>.hd,.nav{background:#1e3a8a!important}.m-top-bar a.on{color:#1e3a8a!important}.nav a.active,.nav a.on{background:#1d4ed8!important;color:#fff!important}.search-box button{background:#1e3a8a!important}.box-hd{border-left-color:#1e3a8a!important}</style>{/if}
+{if (SITE_CFG['site_skin'] ?? '') === 'pink'}<style>.hd,.nav{background:#db2777!important}.m-top-bar a.on{color:#db2777!important}.nav a.active,.nav a.on{background:#be185d!important;color:#fff!important}.search-box button{background:#db2777!important}.box-hd{border-left-color:#db2777!important}</style>{/if}
+{if (SITE_CFG['site_skin'] ?? '') === 'dark'}<style>body{background:#0f172a!important;color:#cbd5e1!important}.hd{background:#090d16!important;border-bottom:1px solid #1e293b!important}.nav{background:#111827!important;border-bottom:1px solid #334155!important}.m-top-bar,.nav.open,.box,.ft,.footer,.chap-pager,.rd-box,.rd-tools,.rd-nav,#last-read-bar{background:#1e293b!important;color:#e2e8f0!important;border-color:#334155!important}.box-hd,.list li,.chap-list li,.rec-item{border-color:#334155!important}.search-box{background:#1e293b!important;border:1px solid #475569!important;padding:6px!important;border-radius:8px!important}.nav.open a,.search-box input,input,textarea,select,.pg-sel{background:#0f172a!important;color:#f1f5f9!important;border:1px solid #334155!important}.search-box button,.pg-btn,.nav a.active,.nav a.on{background:#0d9488!important;color:#fff!important;border-color:#0d9488!important}.ft,.footer,.ft a,.footer a,.rec-intro,.time-col,.author-col{color:#94a3b8!important}a{color:#e2e8f0!important}a:hover,.tag,.bname:hover,.m-top-bar a.on{color:#2dd4bf!important}</style>{/if}
+<style id="m-fixed-head">
+@media (max-width: 768px) {
+    body { padding-top: 86px !important; }
+    .hd { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; z-index: 1002 !important; }
+    .m-top-bar { position: fixed !important; top: 44px !important; left: 0 !important; right: 0 !important; width: 100% !important; z-index: 1001 !important; margin-bottom: 0 !important; }
+    .nav.open { position: fixed !important; top: 82px !important; left: 0 !important; right: 0 !important; width: 100% !important; z-index: 1000 !important; margin-top: 0 !important; }
+}
+</style>
+<script>
+window.addEventListener("DOMContentLoaded", function(){
+    if (window.innerWidth > 768 || document.querySelector(".rd-box")) return;
+    var h1 = document.querySelector(".hd"), h2 = document.querySelector(".m-top-bar"), nav = document.querySelector("#main-nav");
+    if (h1 && h2) {
+        var t1 = h1.offsetHeight, t2 = h2.offsetHeight;
+        h2.style.setProperty("top", t1 + "px", "important");
+        if (nav) nav.style.setProperty("top", (t1 + t2) + "px", "important");
+        document.body.style.setProperty("padding-top", (t1 + t2 + 6) + "px", "important");
+    }
+});
+</script>
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="{$siteName}">
+<link rel="apple-touch-icon" href="/favicon.png?v=2">
+</head>
+<body>
+<header class="hd">
+    <div class="wrap">
+        <div class="hd-logo"><a href="/">{$siteName}</a></div>
+        <div class="hd-links">
+            <a href="/history.html" class="u-pill">🕒 阅读记录</a>
+            <a href="/?u=list" class="u-pill">📚 会员书架</a>
+            <a href="/?u=user" class="u-pill">登录</a>
+            <a href="/?u=user" class="u-pill">注册</a>
+        </div>
+    </div>
+    <script>
+    (function(){
+        function renderAuth(uid, uname) {
+            var box = document.querySelector(".hd-links");
+            if (!box) return;
+            Array.from(box.querySelectorAll("a")).forEach(function(a){
+                var h = a.getAttribute("href") || "";
+                if (h.indexOf("history") === -1 && h.indexOf("u=list") === -1) a.remove();
+                else { a.className = "u-pill"; if (h.indexOf("u=list") !== -1) a.href = "/?u=list&_=" + Date.now(); }
+            });
+            if (uid > 0) {
+                var me = document.createElement("a"); me.href = "/?u=user"; me.className = "u-pill"; me.innerText = uname || "会员中心";
+                var out = document.createElement("a"); out.href = "/?u=logout&_=" + Date.now(); out.className = "u-pill"; out.innerText = "退出";
+                box.appendChild(me); box.appendChild(out);
+            } else {
+                var a1 = document.createElement("a"); a1.href = "/?u=user"; a1.className = "u-pill"; a1.innerText = "登录";
+                var a2 = document.createElement("a"); a2.href = "/?u=reg"; a2.className = "u-pill"; a2.innerText = "注册";
+                box.appendChild(a1); box.appendChild(a2);
+            }
+        }
+        var m = document.cookie.match(/(?:^|;\s*)u_state=([^;]+)/);
+        if (m) { try { var c = JSON.parse(decodeURIComponent(m[1])); renderAuth(Number(c.uid || 0), c.uname || ""); } catch(e) {} }
+        fetch("/?u=status&_=" + Date.now(), { credentials: "same-origin" }).then(function(r){ return r.json(); }).then(function(d){
+            var uid = Number((d && d.uid) || 0), uname = (d && d.uname) || "";
+            document.cookie = "u_state=" + encodeURIComponent(JSON.stringify({uid: uid, uname: uname})) + ";path=/;max-age=604800";
+            renderAuth(uid, uname);
+        }).catch(function(){});
+    })();
+    </script>
+</header>
+<div class="m-top-bar">
+    <a href="/" class="{if $curSort == 0}on{/if}">首页</a>
+    <a href="/?lib=1" class="{if $curSort == -4}on{/if}">书库</a>
+    <a href="javascript:;" id="nav-toggle" onclick="document.getElementById('main-nav').classList.toggle('open');this.classList.toggle('on')">分类 ▾</a>
+    <a href="/top/" class="{if $curSort == -2}on{/if}">排行</a>
+    <a href="/quanben/" class="{if $curSort == -1}on{/if}">完本</a>
+    <a href="/?req=1" class="{if $curSort == -3}on{/if}">求书</a>
+</div>
+<nav class="nav" id="main-nav">
+    <div class="wrap">
+        <a href="/" class="pc-only {if $curSort == 0}active{/if}">首页</a>
+        <a href="/?lib=1" class="pc-only {if $curSort == -4}active{/if}">书库</a>
+        {foreach $sortMap as $sid => $sname}
+        <a href="{build_sort_url($sid, 1)}" class="{if $curSort == $sid}active{/if}">{$sname}</a>
+        {/foreach}
+        <a href="/quanben/" class="pc-only {if $curSort == -1}on{/if}">完本</a>
+        <a href="/top/" class="pc-only {if $curSort == -2}on{/if}">排行</a>
+        <a href="/?req=1" class="pc-only {if $curSort == -3}on{/if}">求书</a>
+    </div>
+</nav>
+<div class="wrap">
+    {if (SITE_CFG['ad_on'] ?? '1') === '1' && !empty(SITE_CFG['ad_top'])}<div style="margin-bottom:10px;text-align:center;">{SITE_CFG['ad_top']}</div>{/if}
+    {if !empty($showSearch)}
+    <form class="search-box" method="get" action="/">
+        <input type="text" name="kw" value="{$kw}" placeholder="输入书名或作者搜索...">
+        <button type="submit">搜索</button>
+    </form>
+{/if}
+    <div id="last-read-bar" style="display:none;background:#fff;border-left:3px solid #009688;padding:8px 12px;margin-bottom:12px;border-radius:4px;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.04);justify-content:space-between;align-items:center;gap:8px;"></div>
+    <script>
+    try {
+        var h = JSON.parse(localStorage.getItem("read_history") || "[]");
+        if (h.length > 0 && h[0].aid && h[0].cid) {
+            var b = document.getElementById("last-read-bar");
+            b.style.display = "flex";
+            b.innerHTML = "<span style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">🕒 继续阅读：<a href=\"/book/" + h[0].aid + "/\" style=\"font-weight:600;color:#009688;\">《" + h[0].bname + "》</a> <a href=\"/book/" + h[0].aid + "/" + h[0].cid + ".html\" style=\"color:#666;\">" + h[0].cname + "</a></span><a href=\"/history.html\" style=\"color:#999;font-size:12px;flex-shrink:0;\">全部记录 &gt;</a>";
+        }
+    } catch(e) {}
+    </script>

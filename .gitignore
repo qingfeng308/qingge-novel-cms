@@ -1,0 +1,7 @@
+config.php
+runtime/cache/*
+runtime/rate/*
+runtime/seo_keys.json
+sess_tmp/*
+install/install.lock
+sitemap.xml

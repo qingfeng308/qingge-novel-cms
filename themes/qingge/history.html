@@ -1,0 +1,56 @@
+{include file="header.html"}
+
+<div class="box" style="width:100%;">
+    <div class="box-hd">
+        <span>🕒 本地阅读记录（自动保存最近阅读进度）</span>
+        <a href="javascript:void(0)" onclick="clearAllHistory()" style="font-size:13px;color:#ef4444;font-weight:normal;">🗑️ 清空全部记录</a>
+    </div>
+    <div id="his-box">
+        <div style="text-align:center;padding:40px 16px;color:#999;">正在加载您的本地阅读记录...</div>
+    </div>
+</div>
+
+<script>
+function getHisList() {
+    try { return JSON.parse(localStorage.getItem('read_history') || '[]'); } catch(e) { return []; }
+}
+function clearAllHistory() {
+    if (!confirm('确定清空所有本地阅读记录吗？')) return;
+    localStorage.removeItem('read_history');
+    renderHis();
+}
+function delOneHis(aid) {
+    const list = getHisList().filter(x => Number(x.aid) !== Number(aid));
+    localStorage.setItem('read_history', JSON.stringify(list));
+    renderHis();
+}
+function renderHis() {
+    const list = getHisList();
+    const box = document.getElementById('his-box');
+    if (!list.length) {
+        box.innerHTML = '<div style="text-align:center;padding:42px 16px;color:#999;">暂无本地阅读记录，快去首页挑选喜欢的小说吧！</div>';
+        return;
+    }
+    const aids = list.map(x => x.aid).join(',');
+    fetch('/history.php?act=info&aids=' + encodeURIComponent(aids)).then(r => r.json()).then(meta => {
+        let html = '<ul class="list">';
+        list.forEach(item => {
+            const m = meta[item.aid] || {};
+            const bUrl = m.bookUrl || ('/book/' + item.aid + '/');
+            const cUrl = item.url || ('/read/' + item.aid + '/' + item.cid + '.html');
+            const tag = m.sortname ? '[' + m.sortname + ']' : '[阅读]';
+            html += `<li>
+                <a class="bname" href="${bUrl}"><span class="tag">${tag}</span>${item.bname || '未知小说'}</a>
+                <a class="chap" href="${cUrl}">读至：${item.cname || '继续阅读'}</a>
+                <span class="author-col">${m.author || ''}</span>
+                <a href="javascript:void(0)" onclick="delOneHis(${item.aid})" style="color:#ef4444;font-size:12px;margin-left:10px;flex-shrink:0;">删除</a>
+            </li>`;
+        });
+        html += '</ul>';
+        box.innerHTML = html;
+    });
+}
+renderHis();
+</script>
+
+{include file="footer.html"}

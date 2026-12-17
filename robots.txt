@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /runtime/
+Disallow: /user.php
+Disallow: /*?kw=
+Sitemap: https://9m.lol

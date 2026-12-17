@@ -1,0 +1,67 @@
+{include file="header.html"}
+<div class="box" style="width:100%;max-width:640px;margin:0 auto;">
+    <div class="box-hd"><span>👤 会员中心{if $uid > 0}（{$uname}）{/if}</span></div>
+    <div style="padding:18px 16px;">
+        {if $err != ''}<div style="background:#fee2e2;color:#b91c1c;padding:9px 12px;border-radius:6px;margin-bottom:14px;font-size:13px;">{$err}</div>{/if}
+        {if $okMsg != ''}<div style="background:#dcfce7;color:#15803d;padding:9px 12px;border-radius:6px;margin-bottom:14px;font-size:13px;">{$okMsg}</div>{/if}
+
+        {if $uid > 0}
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <div style="font-size:15px;font-weight:700;color:#1e293b;">欢迎回来，{$uname}！</div>
+                <div style="font-size:12.5px;color:#64748b;margin-top:4px;">会员编号：#{$uid} &nbsp;|&nbsp; 书架藏书：<b style="color:#009688;">{$shelfCount}</b> 本</div>
+            </div>
+            <a href="/?u=logout" style="padding:6px 14px;background:#fee2e2;color:#dc2626!important;border-radius:6px;font-size:12.5px;font-weight:600;">退出登录</a>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;text-align:center;">
+            <a href="/?u=list" style="display:block;padding:12px 6px;background:#009688;color:#fff!important;border-radius:8px;font-weight:600;font-size:13.5px;">📚 我的书架</a>
+            <a href="/history.html" style="display:block;padding:12px 6px;background:#f1f5f9;color:#334155!important;border-radius:8px;font-weight:600;font-size:13.5px;border:1px solid #e2e8f0;">🕒 阅读记录</a>
+            <a href="/request.php" style="display:block;padding:12px 6px;background:#f1f5f9;color:#334155!important;border-radius:8px;font-weight:600;font-size:13.5px;border:1px solid #e2e8f0;">📝 读者求书</a>
+        </div>
+
+        {if !empty($recentShelf)}
+        <div style="margin-bottom:18px;">
+            <div style="font-size:14px;font-weight:700;color:#334155;margin-bottom:8px;padding-left:8px;border-left:3px solid #009688;">📖 我的最近追书</div>
+            <ul class="list">
+                {foreach $recentShelf as $rb}
+                <li>
+                    <a class="bname" href="{build_book_url($rb['articleid'])}">{$rb['articlename']}</a>
+                    <a class="chap" href="{build_read_url($rb['articleid'], $rb['lastchapterid'])}">{$rb['lastchapter']}</a>
+                </li>
+                {/foreach}
+            </ul>
+        </div>
+        {/if}
+
+        <div style="border-top:1px solid #e2e8f0;padding-top:14px;">
+            <div style="font-size:13.5px;font-weight:700;color:#334155;margin-bottom:10px;">🔐 修改登录密码</div>
+            <form method="post" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="hidden" name="do" value="chgpwd">
+                <input type="password" name="newpass" placeholder="输入新密码（至少6位）" required style="flex:1;min-width:130px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;">
+                <input type="password" name="repass" placeholder="再次确认新密码" required style="flex:1;min-width:130px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;">
+                <button type="submit" style="padding:8px 16px;background:#334155;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">确认修改</button>
+            </form>
+        </div>
+        {else}
+        <div id="auth-err" style="display:none;background:#fee2e2;color:#b91c1c;padding:9px 12px;border-radius:6px;margin-bottom:14px;font-size:13px;"></div>
+        <div style="margin-bottom:12px;"><input type="text" id="au-name" placeholder="请输入账号" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;"></div>
+        <div style="margin-bottom:16px;"><input type="password" id="au-pass" placeholder="请输入密码（至少4位）" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;"></div>
+        <div style="display:flex;gap:10px;">
+            <button type="button" onclick="doAuth('login')" style="flex:1;padding:10px;background:#009688;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">立即登录</button>
+            <button type="button" onclick="doAuth('reg')" style="flex:1;padding:10px;background:#475569;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">一键注册新账号</button>
+        </div>
+        <script>
+        function doAuth(m){
+            var eb=document.getElementById("auth-err"); eb.style.display="none";
+            fetch("/user.php?ajax_auth=1&_="+Date.now(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({m:m,u:document.getElementById("au-name").value,p:document.getElementById("au-pass").value})})
+            .then(function(r){return r.json();}).then(function(d){
+                if(d.ok){ location.replace("/?u=user&_="+Date.now()); }
+                else { eb.innerText=d.msg||"操作失败"; eb.style.display="block"; }
+            }).catch(function(){ eb.innerText="网络繁忙，请重试"; eb.style.display="block"; });
+        }
+        </script>
+        {/if}
+    </div>
+</div>
+{include file="footer.html"}

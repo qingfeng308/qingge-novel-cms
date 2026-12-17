@@ -1,0 +1,30 @@
+{include file="header.html"}
+<style>
+.lib-filter{padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:13px;line-height:2.2}
+.lib-filter a{display:inline-block;padding:1px 8px;margin-right:4px;border-radius:4px;color:#475569}
+.lib-filter a.on{background:#009688;color:#fff!important;font-weight:600}
+</style>
+<div class="box" style="width:100%;">
+    <div class="box-hd"><span>📚 全站聚合书库（共 {$total} 本）</span></div>
+    <div class="lib-filter">
+        <div><b>分类：</b>{foreach $sortLinks as $it}<a href="{$it['url']}" class="{if $it['on']}on{/if}">{$it['name']}</a>{/foreach}</div>
+        <div><b>进度：</b>{foreach $fullLinks as $it}<a href="{$it['url']}" class="{if $it['on']}on{/if}">{$it['name']}</a>{/foreach}</div>
+        <div><b>排序：</b>{foreach $ordLinks as $it}<a href="{$it['url']}" class="{if $it['on']}on{/if}">{$it['name']}</a>{/foreach}</div>
+    </div>
+    <ul class="list">
+        {foreach $books as $b}
+        <li>
+            <a class="bname" href="{build_book_url($b['articleid'])}"><span class="tag">[{$b['sname']}]</span>{$b['articlename']}</a>
+            <a class="chap" href="{build_read_url($b['articleid'], $b['lastchapterid'])}">{$b['lastchapter']}</a>
+            <span class="author-col">{$b['author']}</span>
+            <span class="time-col">{$b['fmt_time']}</span>
+        </li>
+        {/foreach}
+    </ul>
+    <div class="chap-pager" style="padding:14px;text-align:center;">
+        {if $prevUrl != ''}<a class="pg-btn" href="{$prevUrl}">上一页</a>{/if}
+        <span style="margin:0 12px;font-size:13px;">第 {$page} / {$maxP} 页</span>
+        {if $nextUrl != ''}<a class="pg-btn" href="{$nextUrl}">下一页</a>{/if}
+    </div>
+</div>
+{include file="footer.html"}

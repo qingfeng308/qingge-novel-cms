@@ -1,0 +1,30 @@
+{include file="header.html"}
+
+<div class="box">
+    <div class="box-hd">
+        <span>📚 会员书架（共 {$shelfCount} 本）</span>
+        <a href="/?u=center" style="font-size:13px;color:#009688;font-weight:normal;">👤 返回会员中心 →</a>
+    </div>
+    {if $okMsg !== ''}<div style="background:#ecfdf5;border:1px solid #a7f3d0;color:#059669;padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:12px;">✅ {$okMsg}</div>{/if}
+    {if $err !== ''}<div style="background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:12px;">⚠️ {$err}</div>{/if}
+    <form method="post" action="/index.php?u=list&act=quick_add" style="display:flex;gap:8px;margin-bottom:16px;">
+        <input type="text" name="book_query" placeholder="输入小说书号或书名一键添加至书架..." required style="flex:1;height:38px;padding:0 12px;border:1px solid #80cbc4;border-radius:6px;font-size:13px;">
+        <button type="submit" class="bk-btn" style="padding:0 18px;height:38px;border-radius:6px;border:none;cursor:pointer;white-space:nowrap;">+ 添加书籍</button>
+    </form>
+    {if empty($shelfList)}
+        <div style="text-align:center;padding:42px 16px;color:#999;">书架还是空的，可在上方输入书名添加或去书库浏览！</div>
+    {else}
+        <ul class="list">
+            {foreach $shelfList as $b}
+            <li>
+                <a class="bname" href="{build_book_url($b['articleid'])}"><span class="tag">[{$b['sortname']}]</span>{$b['articlename']}</a>
+                <a class="chap" href="{build_read_url($b['articleid'], $b['lastchapterid'])}">最新：{$b['lastchapter']}</a>
+                <span class="author-col">{$b['author']}</span>
+                <a href="/index.php?u=list&act=del&caseid={$b['caseid']}" onclick="return confirm('移除《{$b['articlename']}》？')" style="color:#ef4444;font-size:12px;margin-left:10px;">移除</a>
+            </li>
+            {/foreach}
+        </ul>
+    {/if}
+</div>
+
+{include file="footer.html"}
